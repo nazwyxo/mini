@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeynep 💕 Enes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Trebuchet MS", sans-serif; color: #5b4a55; text-align: center;
+         background: linear-gradient(160deg, #ffe0ea, #dcf5ea); min-height: 100vh; padding: 16px; }
+  section { background: #fffc; max-width: 480px; margin: 18px auto; padding: 22px;
+            border-radius: 24px; box-shadow: 0 8px 24px #d98aa533; }
+  h1, h2 { color: #d9608a; margin-bottom: 12px; }
+  p { margin: 8px 0; }
+  button { font: inherit; border: 0; border-radius: 30px; padding: 11px 18px; margin: 5px;
+           background: #f7a8c0; color: #4a2f3c; cursor: pointer; }
+  button.mint { background: #a8e6cf; }
+  button:disabled { opacity: .5; }
+  input { font: inherit; padding: 11px; border-radius: 30px; border: 2px solid #a8e6cf; text-align: center; width: 100%; }
+  .gizli { display: none; }
+  .buyuk { font-size: 2.2rem; color: #d9608a; font-weight: bold; }
+  #ok { font-size: 1.8rem; color: #d9608a; }
+  #cark { width: 250px; height: 250px; border-radius: 50%; margin: 0 auto 10px;
+          transition: transform 3s cubic-bezier(.2,.8,.2,1); position: relative; }
+  #cark span { position: absolute; inset: 0; padding-top: 22px; font-size: 1.7rem; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid button { margin: 0; height: 68px; border-radius: 16px; font-size: 1.6rem; padding: 0; }
+  label { display: block; text-align: left; padding: 7px; }
+</style>
+</head>
+<body>
+
+<section id="kilit">
+  <h1>🔐 Sadece Enes girebilir</h1>
+  <p>İpucu: Tanıştığımız gün (GGAAYYYY)</p>
+  <input id="sifre" inputmode="numeric" placeholder="********">
+  <button onclick="giris()">Aç 💌</button>
+  <p id="hata"></p>
+</section>
+
+<main id="site" class="gizli">
+  <section>
+    <h1>Zeynep 💕 Enes</h1>
+    <p>Sonunda yan yanayız! Kilometreler bugün mola verdi 🫂</p>
+    <p class="buyuk" id="sayac"></p>
+  </section>
+
+  <section>
+    <h2>📖 Hikayemiz</h2>
+    <p>✨ <b>15.12.2026</b><br>Tanıştık</p>
+    <p>📱 <b>Sonrası</b><br>Mesajlar, aramalar, "kapat" "hayır sen kapat"</p>
+    <p>🫂 <b>Bugün</b><br>Ekran yok, gerçek sarılma var</p>
+  </section>
+
+  <section>
+    <h2>🎡 Bugün Ne Yapsak?</h2>
+    <div id="ok">▼</div>
+    <div id="cark"></div>
+    <button id="cevirBtn" onclick="cevir()">Çevir!</button>
+    <p id="carkSonuc"></p>
+  </section>
+
+  <section>
+    <h2>🎟️ Aşk Kuponları</h2>
+    <div id="kuponlar"></div>
+  </section>
+
+  <section>
+    <h2>🧠 Zeynep'i Ne Kadar Tanıyorsun?</h2>
+    <div id="test"></div>
+  </section>
+
+  <section>
+    <h2>🃏 Çift Oyunu</h2>
+    <p id="kart">Sırayla bir kart çekin!</p>
+    <button onclick="kartCek()">Kart çek</button>
+  </section>
+
+  <section>
+    <h2>🧩 Anıları Eşleştir</h2>
+    <div class="grid" id="hafiza"></div>
+    <p id="hafizaSonuc"></p>
+  </section>
+
+  <section>
+    <h2>🗺️ Hayaller Listemiz</h2>
+    <div id="liste"></div>
+  </section>
+
+  <section>
+    <h2>💌 Son Bir Soru...</h2>
+    <p>Beni seviyor musun?</p>
+    <button onclick="evet()">Evet 💗</button>
+    <button class="mint" id="hayir" onpointerdown="kac(event)" onmouseover="kac(event)">Hayır 🙄</button>
+    <p id="mektup" class="gizli">
+      Canım Enes,<br>Aramızda yollar olsa da aklım hep sende.
+      Bugün yanımda olduğun her dakika çok kıymetli. İyi ki varsın.<br>Seni seven, Zeynep 💕
+    </p>
+  </section>
+</main>
+
+<script>
+// ✏️ KİŞİSELLEŞTİRME
+const TARIH = new Date(2026, 11, 15); // yıl, ay (0'dan başlar), gün
+const SIFRE = "15122026";
+const SECENEKLER = [["🍕","Pizza yiyelim"],["🎬","Film gecesi"],["🚶","El ele yürüyüş"],
+                    ["☕","Kahve date'i"],["📸","Fotoğraf çekinelim"],["🍦","Dondurma"]];
+const KUPONLAR = ["💆 10 dakika masaj","🤗 Sınırsız sarılma","👑 Haklı çıkma hakkı","🍫 Tatlı ısmarlama","😘 İstediğin an öpücük"];
+// [soru, şıklar, doğru şıkkın sırası (0, 1, 2)]
+const SORULAR = [
+  ["En sevdiğim mevsim?", ["İlkbahar","Yaz","Kış"], 0],
+  ["Üzgünken ne isterim?", ["Yalnız kalmak","Sarılmak","Uyumak"], 1],
+  ["Vazgeçemediğim içecek?", ["Çay","Kahve","Limonata"], 1]
+];
+const KARTLAR = ["Hangimiz daha kıskanç?","Hangimiz daha çok özlüyor?","Doğruluk: Benden ilk ne zaman hoşlandın?",
+  "Doğruluk: En sevdiğin anımız ne?","Cesaret: 30 saniye gözlerime bak, gülme!","Cesaret: Benim taklidimi yap",
+  "Cesaret: Bana 3 iltifat et","Hangimiz daha inatçı?"];
+const HAYALLER = ["Birlikte gün batımı izlemek","Beraber yemek yapmak","Tatile çıkmak","Aynı şehirde yaşamak","Konsere gitmek"];
+
+const $ = id => document.getElementById(id);
+const oku = k => JSON.parse(localStorage.getItem(k) || "[]");
+const yaz = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+function giris() {
+  if ($("sifre").value.replace(/\D/g, "") === SIFRE) {
+    $("kilit").classList.add("gizli");
+    $("site").classList.remove("gizli");
+  } else $("hata").textContent = "Yanlış! Unuttun mu yoksa? 😤";
+}
+
+// Sayaç
+const bugun = new Date(); bugun.setHours(0,0,0,0);
+const gun = Math.round((bugun - TARIH) / 86400000);
+$("sayac").textContent = gun >= 0 ? `${gun} gündür biz 💞` : `Tanışma günümüze ${-gun} gün ⏳`;
+
+// Çark
+const dilim = 360 / SECENEKLER.length;
+$("cark").style.background = "conic-gradient(" + SECENEKLER.map((s, i) =>
+  `${i % 2 ? "#a8e6cf" : "#f7a8c0"} ${i*dilim}deg ${(i+1)*dilim}deg`).join() + ")";
+SECENEKLER.forEach((s, i) => {
+  const e = document.createElement("span");
+  e.textContent = s[0];
+  e.style.transform = `rotate(${(i + .5) * dilim}deg)`;
+  $("cark").append(e);
+});
+let aci = 0;
+function cevir() {
+  $("cevirBtn").disabled = true;
+  $("carkSonuc").textContent = "Dönüyor...";
+  aci += 1440 + Math.floor(Math.random() * 360);
+  $("cark").style.transform = `rotate(${aci}deg)`;
+  setTimeout(() => {
+    const i = Math.floor(((360 - aci % 360) % 360) / dilim);
+    $("carkSonuc").textContent = SECENEKLER[i].join(" ");
+    $("cevirBtn").disabled = false;
+  }, 3100);
+}
+
+// Kuponlar (kullanılanlar hatırlanır)
+KUPONLAR.forEach((k, i) => {
+  const b = document.createElement("button");
+  const guncelle = () => {
+    const kullanildi = oku("kupon").includes(i);
+    b.textContent = kullanildi ? k + " ✅" : k;
+    b.disabled = kullanildi;
+  };
+  b.onclick = () => {
+    if (confirm(k + " kuponu kullanılsın mı?")) { yaz("kupon", [...oku("kupon"), i]); guncelle(); }
+  };
+  guncelle();
+  $("kuponlar").append(b);
+});
+
+// Test
+let soru = 0, puan = 0;
+function soruGoster() {
+  const t = $("test");
+  t.innerHTML = "";
+  const p = document.createElement("p");
+  t.append(p);
+  if (soru === SORULAR.length) {
+    p.textContent = `${puan}/${SORULAR.length} - ` +
+      (puan === SORULAR.length ? "Ruh eşimsin! 🏆" : "Ders çalışman lazım, cezan bir sarılma 😄");
+    return;
+  }
+  const [metin, siklar, dogru] = SORULAR[soru];
+  p.textContent = metin;
+  siklar.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s;
+    b.onclick = () => { if (i === dogru) puan++; soru++; soruGoster(); };
+    t.append(b);
+  });
+}
+soruGoster();
+
+function kartCek() {
+  $("kart").textContent = KARTLAR[Math.floor(Math.random() * KARTLAR.length)];
+}
+
+// Hafıza oyunu
+let acik = [], bulunan = 0;
+["🌸","🍓","🐻","💌","🌙","🧸","☕","🎀"].flatMap(e => [e, e])
+  .sort(() => Math.random() - .5)
+  .forEach(e => {
+    const b = document.createElement("button");
+    b.textContent = "💗";
+    b.onclick = () => {
+      if (acik.length === 2 || b.textContent !== "💗") return;
+      b.textContent = e;
+      acik.push(b);
+      if (acik.length < 2) return;
+      if (acik[0].textContent === acik[1].textContent) {
+        acik = [];
+        if (++bulunan === 8) $("hafizaSonuc").textContent = "Hepsini buldun! Ödülün bir öpücük 😘";
+      } else setTimeout(() => { acik.forEach(x => x.textContent = "💗"); acik = []; }, 800);
+    };
+    $("hafiza").append(b);
+  });
+
+// Hayaller listesi
+HAYALLER.forEach((h, i) => {
+  const l = document.createElement("label");
+  const c = document.createElement("input");
+  c.type = "checkbox";
+  c.style.width = "auto";
+  c.checked = oku("hayal").includes(i);
+  c.onchange = () => yaz("hayal", c.checked ? [...oku("hayal"), i] : oku("hayal").filter(x => x !== i));
+  l.append(c, " " + h);
+  $("liste").append(l);
+});
+
+function kac(e) {
+  e.preventDefault();
+  $("hayir").style.position = "fixed";
+  $("hayir").style.left = Math.random() * (innerWidth - 120) + "px";
+  $("hayir").style.top = Math.random() * (innerHeight - 60) + "px";
+}
+function evet() {
+  $("hayir").classList.add("gizli");
+  $("mektup").classList.remove("gizli");
+}
+</script>
+</body>
+</html>
